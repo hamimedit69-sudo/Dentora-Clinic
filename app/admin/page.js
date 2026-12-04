@@ -31,6 +31,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
+  const [today, setToday] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/appointments", { cache: "no-store" });
@@ -51,6 +52,10 @@ export default function AdminPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    setToday(todayLocal());
+  }, []);
 
   async function login(e) {
     e.preventDefault();
@@ -103,9 +108,10 @@ export default function AdminPage() {
   }, [rows]);
 
   const visible = useMemo(() => {
-    const today = todayLocal();
-    return rows.filter((r) => (filter === "all" || r.status === filter) && (showPast || r.date >= today));
-  }, [rows, filter, showPast]);
+    return rows.filter(
+      (r) => (filter === "all" || r.status === filter) && (showPast || !today || r.date >= today)
+    );
+  }, [rows, filter, showPast, today]);
 
   const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2BA7C4]";
 
@@ -157,9 +163,8 @@ export default function AdminPage() {
             type="button"
             aria-pressed={filter === s}
             onClick={() => setFilter(s)}
-            className={`rounded-full px-4 py-2 text-xs font-medium capitalize ${ring} ${
-              filter === s ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-            }`}
+            className={`rounded-full px-4 py-2 text-xs font-medium capitalize ${ring} ${filter === s ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+              }`}
           >
             {s} ({counts[s]})
           </button>
