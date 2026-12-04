@@ -31,7 +31,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
-  const [today, setToday] = useState("");
+  const [today, setToday] = useState(""); // set in the browser, not during build
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/appointments", { cache: "no-store" });
